@@ -146,7 +146,7 @@ export function PortfolioChatbot() {
   }, [open]);
 
   return (
-    <div className="pointer-events-none fixed inset-x-3 bottom-4 z-[95] flex flex-col items-end sm:inset-x-auto sm:bottom-6 sm:right-6">
+    <div className="pointer-events-none fixed inset-x-3 bottom-4 z-[95] flex flex-col items-start sm:inset-x-auto sm:bottom-6 sm:left-6">
       {open && (
         <section
           id="portfolio-chatbot"
