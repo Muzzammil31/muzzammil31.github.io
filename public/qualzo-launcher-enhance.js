@@ -83,14 +83,19 @@
 
   const enhance = () => {
     const candidates = document.querySelectorAll(
-      '[id*="qualzo" i], [class*="qualzo" i], iframe[src*="qualzo" i], iframe[title*="chat" i]'
+      '[id*="qualzo" i], [class*="qualzo" i], iframe[src*="qualzo" i], iframe[title*="chat" i]',
     );
     candidates.forEach((element) => {
       const rect = element.getBoundingClientRect();
-      const visibleLauncher = rect.width > 0 && rect.height > 0 &&
-        rect.width <= 180 && rect.height <= 180 &&
-        rect.bottom > 0 && rect.right > 0 &&
-        rect.top < window.innerHeight && rect.left < window.innerWidth;
+      const visibleLauncher =
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.width <= 180 &&
+        rect.height <= 180 &&
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.top < window.innerHeight &&
+        rect.left < window.innerWidth;
       if (!visibleLauncher) return;
       element.classList.add(launcherClass);
       let shell = element.parentElement;
@@ -111,11 +116,16 @@
   const schedule = () => {
     if (pending) return;
     pending = true;
-    requestAnimationFrame(() => { pending = false; enhance(); });
+    requestAnimationFrame(() => {
+      pending = false;
+      enhance();
+    });
   };
   enhance();
   new MutationObserver(schedule).observe(document.documentElement, {
-    childList: true, subtree: true, attributes: true
+    childList: true,
+    subtree: true,
+    attributes: true,
   });
   window.addEventListener("resize", schedule, { passive: true });
   window.addEventListener("scroll", schedule, { passive: true });
