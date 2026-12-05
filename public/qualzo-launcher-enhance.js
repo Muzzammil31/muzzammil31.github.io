@@ -1,127 +1,119 @@
-/* global document, window, getComputedStyle, MutationObserver, requestAnimationFrame */
-/* Qualzo launcher visual polish — styles only; does not intercept or alter widget behavior. */
+/* Qualzo launcher replacement skin.
+   The visual layer sits above the original launcher with pointer-events:none,
+   so clicks pass through to Qualzo and its original chat behavior is preserved. */
 (() => {
-  const launcherClass = "qualzo-launcher-motion";
-  const shellClass = "qualzo-launcher-shell";
+  const overlayId = "qualzo-custom-launcher-skin";
+  const styleId = "qualzo-custom-launcher-style";
+
   const style = document.createElement("style");
+  style.id = styleId;
   style.textContent = `
-    @keyframes qualzoHalo {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(102, 91, 245, .34), 0 10px 28px rgba(32, 50, 110, .20); }
-      50% { box-shadow: 0 0 0 10px rgba(102, 91, 245, 0), 0 14px 34px rgba(32, 50, 110, .30); }
-    }
-    @keyframes qualzoFloat {
+    @keyframes qzOrbFloat {
       0%, 100% { transform: translateY(0) scale(1); }
       50% { transform: translateY(-4px) scale(1.035); }
     }
-    @keyframes qualzoBadgeIn {
-      0% { opacity: 0; transform: translate(-50%, 8px) scale(.94); }
-      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    @keyframes qzOrbPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(111, 91, 255, .36), 0 8px 25px rgba(40, 48, 130, .35); }
+      50% { box-shadow: 0 0 0 10px rgba(111, 91, 255, 0), 0 12px 32px rgba(40, 48, 130, .48); }
     }
-    .${launcherClass} {
-      transform-origin: center !important;
-      animation: qualzoFloat 3.2s ease-in-out infinite !important;
-      transition: filter .25s ease, transform .25s ease !important;
-      border-radius: 999px !important;
-      will-change: transform, filter;
-      filter: drop-shadow(0 8px 18px rgba(82, 76, 210, .28));
+    #${overlayId} {
+      position: fixed;
+      z-index: 2147483646;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      pointer-events: none !important;
+      background: transparent;
+      animation: qzOrbFloat 3s ease-in-out infinite;
+      contain: layout paint;
     }
-    .${launcherClass}:hover {
-      animation-play-state: paused !important;
-      transform: translateY(-5px) scale(1.09) !important;
-      filter: drop-shadow(0 12px 24px rgba(82, 76, 210, .48)) !important;
+    #${overlayId} .qz-orb {
+      position: relative;
+      display: grid;
+      width: 100%;
+      height: 100%;
+      place-items: center;
+      overflow: hidden;
+      border: 1.5px solid rgba(255,255,255,.72);
+      border-radius: 50%;
+      color: white;
+      background:
+        radial-gradient(circle at 30% 22%, rgba(255,255,255,.55), transparent 24%),
+        linear-gradient(145deg, #8b5cf6 0%, #5355e8 48%, #087eaa 100%);
+      box-shadow: inset 0 1px 5px rgba(255,255,255,.35);
+      animation: qzOrbPulse 2.5s ease-out infinite;
+      font: 800 17px/1 Inter, system-ui, sans-serif;
+      letter-spacing: -.04em;
     }
-    .${shellClass} {
-      isolation: isolate;
-      border-radius: 999px !important;
-      animation: qualzoHalo 2.6s ease-out infinite;
-    }
-    .${shellClass}::after {
-      content: "ASK QUALZO  ·  AI ASSISTANT";
+    #${overlayId} .qz-orb::before {
+      content: "✦";
       position: absolute;
-      left: 50%;
-      bottom: calc(100% + 13px);
-      z-index: 3;
-      width: max-content;
-      max-width: 190px;
-      padding: 8px 12px;
-      border: 1px solid rgba(180, 190, 255, .58);
-      border-radius: 999px;
-      background: linear-gradient(115deg, #111b3b, #392c78 58%, #12647a);
+      top: 12%;
+      right: 17%;
       color: #fff;
-      box-shadow: 0 9px 28px rgba(21, 27, 70, .28), inset 0 1px 0 rgba(255,255,255,.18);
-      font: 800 9px/1.2 Inter, system-ui, sans-serif;
-      letter-spacing: .13em;
-      white-space: nowrap;
-      pointer-events: none;
-      animation: qualzoBadgeIn .65s cubic-bezier(.2,.8,.2,1) both;
+      font-size: 11px;
+      text-shadow: 0 0 9px rgba(255,255,255,.95);
     }
-    .${shellClass}::before {
+    #${overlayId} .qz-orb::after {
       content: "";
       position: absolute;
-      left: 50%;
-      bottom: calc(100% + 5px);
-      width: 7px;
-      height: 7px;
-      z-index: 4;
-      border-radius: 2px;
-      background: #8ce8ff;
-      transform: translateX(-50%) rotate(45deg);
-      box-shadow: 0 0 12px rgba(140,232,255,.8);
-      pointer-events: none;
-    }
-    @media (max-width: 520px) {
-      .${shellClass}::after { font-size: 8px; padding: 7px 10px; bottom: calc(100% + 10px); }
+      inset: 5px;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 50%;
     }
     @media (prefers-reduced-motion: reduce) {
-      .${launcherClass}, .${shellClass}, .${shellClass}::after {
-        animation: none !important;
-        transition: none !important;
-      }
+      #${overlayId}, #${overlayId} .qz-orb { animation: none !important; }
     }
   `;
-  document.head.appendChild(style);
+  if (!document.getElementById(styleId)) document.head.appendChild(style);
 
-  const enhance = () => {
-    const candidates = document.querySelectorAll(
-      '[id*="qualzo" i], [class*="qualzo" i], iframe[src*="qualzo" i], iframe[title*="chat" i]',
-    );
-    candidates.forEach((element) => {
-      const rect = element.getBoundingClientRect();
-      const visibleLauncher =
-        rect.width > 0 &&
-        rect.height > 0 &&
-        rect.width <= 180 &&
-        rect.height <= 180 &&
-        rect.bottom > 0 &&
-        rect.right > 0 &&
-        rect.top < window.innerHeight &&
-        rect.left < window.innerWidth;
-      if (!visibleLauncher) return;
-      element.classList.add(launcherClass);
-      let shell = element.parentElement;
-      for (let depth = 0; shell && depth < 3; depth++, shell = shell.parentElement) {
-        const css = getComputedStyle(shell);
-        if (css.position === "fixed" || shell === document.body) {
-          if (shell !== document.body) {
-            shell.classList.add(shellClass);
-            if (css.position === "static") shell.style.position = "relative";
-          }
-          break;
-        }
-      }
-    });
+  let overlay = null;
+  let target = null;
+
+  const findLauncher = () => {
+    const frames = [...document.querySelectorAll('iframe[src*="qualzo" i]')];
+    return frames.find((frame) => {
+      const rect = frame.getBoundingClientRect();
+      return rect.width >= 35 && rect.width <= 180 &&
+        rect.height >= 35 && rect.height <= 180 &&
+        rect.bottom > 0 && rect.right > 0 &&
+        rect.top < window.innerHeight && rect.left < window.innerWidth;
+    }) || null;
   };
 
-  let pending = false;
+  const paint = () => {
+    const nextTarget = findLauncher();
+    if (!nextTarget) {
+      if (overlay) overlay.style.display = "none";
+      target = null;
+      return;
+    }
+    target = nextTarget;
+    const rect = target.getBoundingClientRect();
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = overlayId;
+      overlay.setAttribute("aria-hidden", "true");
+      overlay.innerHTML = '<div class="qz-orb">AI</div>';
+      document.body.appendChild(overlay);
+    }
+    overlay.style.display = "grid";
+    overlay.style.left = rect.left + "px";
+    overlay.style.top = rect.top + "px";
+    overlay.style.width = rect.width + "px";
+    overlay.style.height = rect.height + "px";
+  };
+
+  let raf = 0;
   const schedule = () => {
-    if (pending) return;
-    pending = true;
-    requestAnimationFrame(() => {
-      pending = false;
-      enhance();
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      paint();
     });
   };
-  enhance();
+
+  paint();
   new MutationObserver(schedule).observe(document.documentElement, {
     childList: true,
     subtree: true,
@@ -129,4 +121,5 @@
   });
   window.addEventListener("resize", schedule, { passive: true });
   window.addEventListener("scroll", schedule, { passive: true });
+  setInterval(schedule, 1200);
 })();
