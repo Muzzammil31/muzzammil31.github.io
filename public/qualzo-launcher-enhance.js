@@ -1,3 +1,4 @@
+/* global document, window, getComputedStyle, MutationObserver, requestAnimationFrame */
 /* Qualzo launcher visual polish — styles only; does not intercept or alter widget behavior. */
 (() => {
   const launcherClass = "qualzo-launcher-motion";
