@@ -72,13 +72,21 @@
 
   const findLauncher = () => {
     const frames = [...document.querySelectorAll('iframe[src*="qualzo" i]')];
-    return frames.find((frame) => {
-      const rect = frame.getBoundingClientRect();
-      return rect.width >= 35 && rect.width <= 180 &&
-        rect.height >= 35 && rect.height <= 180 &&
-        rect.bottom > 0 && rect.right > 0 &&
-        rect.top < window.innerHeight && rect.left < window.innerWidth;
-    }) || null;
+    return (
+      frames.find((frame) => {
+        const rect = frame.getBoundingClientRect();
+        return (
+          rect.width >= 35 &&
+          rect.width <= 180 &&
+          rect.height >= 35 &&
+          rect.height <= 180 &&
+          rect.bottom > 0 &&
+          rect.right > 0 &&
+          rect.top < window.innerHeight &&
+          rect.left < window.innerWidth
+        );
+      }) || null
+    );
   };
 
   const paint = () => {
